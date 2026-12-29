@@ -1478,6 +1478,7 @@
             bestLabel: "20–30 km",
             xDomain: [0.2, 1],
             xTicks: [0.2, 0.58, 0.83, 1],
+            openTop: true,
             yFmt: (v) => (v === 0 ? "0 km" : String(v)),
           },
           aod: {
@@ -1498,6 +1499,7 @@
             bestLabel: "0,15–0,28",
             xDomain: [0.12, 1],
             xTicks: [0.12, 0.35, 0.65, 0.88, 1],
+            openTop: true,
             yFmt: fmtScore,
           },
         };
@@ -1900,7 +1902,7 @@
               (t) =>
                 `<line class="fc-dash" x1="${xOf(t).toFixed(
                   1
-                )}" y1="0" x2="${xOf(t).toFixed(1)}" y2="${H}"/>`
+                )}" y1="0" x2="${xOf(t).toFixed(1)}" y2="${B + 8}"/>`
             )
             .join("");
           const ticksY = cfg.yTicks
@@ -1908,7 +1910,9 @@
               (t) =>
                 `<text class="fc-axis" x="${R + 16}" y="${yOf(t).toFixed(
                   1
-                )}" dy=".35em">${yFmt(t)}</text>`
+                )}" dy=".35em">${yFmt(t)}${
+                  cfg.openTop && t === cfg.max ? "+" : ""
+                }</text>`
             )
             .join("");
           const ticksX = cfg.xTicks
