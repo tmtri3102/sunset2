@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="api-base" content="https://sunset2-be.vercel.app">
+<title>Sunset Today</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌅</text></svg>">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0 auto; padding: 2.5rem 1.25rem 4rem; max-width: 34rem;
+    background: #fff; color: #111;
+    font: 1rem/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  h1, .score, summary {
+    font-family: "New York", ui-serif, Georgia, serif;
+    font-weight: 600; letter-spacing: -0.01em;
+  }
+  h1 { margin: 0 0 1.25rem; font-size: 2rem; line-height: 1.15; }
+  form { display: flex; gap: 0.5rem; }
+  input, button {
+    font: inherit; font-size: 0.95rem; padding: 0.6rem 0.85rem;
+    border: 1px solid #111; border-radius: 0.55rem;
+  }
+  input { flex: 1; min-width: 0; background: #fff; color: #111; }
+  input:focus { outline: 2px solid #000; outline-offset: -1px; }
+  button { background: #111; color: #fff; cursor: pointer; white-space: nowrap; }
+  button:disabled { opacity: 0.35; cursor: default; }
+  .locrow { margin: 0.35rem 0 0; text-align: center; }
+  .link {
+    background: none; color: #555; border: 0; padding: 0.3rem 0.5rem;
+    font-size: 0.85rem; text-decoration: underline; text-underline-offset: 2px;
+  }
+  #submsg { margin: 0.1rem 0 0; text-align: center; color: #777; font-size: 0.78rem; }
+  #submsg:empty { display: none; }
+  #location { margin: 0.8rem 0 0; min-height: 1.3em; color: #555; font-size: 0.88rem; }
+  .score { margin: 0.9rem 0 0.1rem; font-size: 3rem; line-height: 1; }
+  .score small { font-size: 1rem; font-weight: 400; color: #999; margin-left: 0.2rem; }
+  #desc { margin: 0; }
+  #countdown { margin: 0.5rem 0 0; color: #777; font-size: 0.85rem; }
+  #error { margin: 0.8rem 0 0; min-height: 1.2em; color: #555; font-size: 0.85rem; }
+  .formula, .cards { margin-top: 1rem; }
+  .formula { border: 1px solid #e5e5e5; border-radius: 0.6rem; padding: 0.8rem; }
+  .formula p { margin: 0; }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8rem; line-height: 1.6; overflow-wrap: anywhere;
+  }
+  .note { margin: 0.4rem 0 0; color: #777; font-size: 0.72rem; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  .card { border: 1px solid #e5e5e5; border-radius: 0.6rem; padding: 0.75rem 0.8rem; }
+  .card.wide { grid-column: span 2; }
+  .lbl { display: flex; justify-content: space-between; gap: 0.5rem; margin: 0; color: #555; font-size: 0.72rem; }
+  .lbl b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .val { margin: 0.35rem 0 0; font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .card .note { margin: 0.2rem 0 0; }
+  details { margin-top: 1.75rem; border-top: 1px solid #eee; padding-top: 0.9rem; }
+  summary { cursor: pointer; }
+  details ul { margin: 0.6rem 0 0; padding-left: 1.1rem; color: #444; font-size: 0.82rem; }
+  details li { margin: 0.3rem 0; }
+  .t1 { color: #000; } .t2 { color: #333; } .t3 { color: #666; } .t4 { color: #888; } .t5 { color: #aaa; }
+  @media (max-width: 360px) {
+    .cards { grid-template-columns: 1fr; }
+    .card.wide { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hoàng hôn hôm nay thế nào?</h1>
+
+  <form id="search">
+    <input id="city" placeholder="Nhập tên thành phố..." autocomplete="off" enterkeyhint="search">
+    <button id="go" type="submit">Tìm</button>
+  </form>
+  <div class="locrow">
+    <button id="locbtn" class="link" type="button">Dùng vị trí hiện tại</button>
+    <button id="notify" class="link" type="button" hidden>Bật thông báo</button>
+  </div>
+  <p id="submsg"></p>
+
+  <p id="location"></p>
+
+  <section id="result" hidden>
+    <p id="score" class="score"></p>
+    <p id="desc"></p>
+    <p id="countdown"></p>
+  </section>
+
+  <p id="error"></p>
+
+  <section id="breakdown" hidden>
+    <div id="formula" class="formula"></div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <details>
+    <summary>Cách tính điểm</summary>
+    <ul>
+      <li>Điểm là <b>tích 7 hệ số</b> (rồi cộng thưởng), chặn 3–99. Một yếu tố chặn sáng kéo cả điểm gần 0, bất kể yếu tố khác.</li>
+      <li><b>Màn chiếu</b> (mây giữa + cao): max + 0.35 × min; lý tưởng 42–68% → ×1.00; quang hoặc kín trời → ×0.34.</li>
+      <li><b>Mây thấp trên đầu:</b> 0–20% → ×1.00; 50% → ×0.72; 75% → ×0.42; 100% → ×0.15.</li>
+      <li><b>Cửa ngõ chân trời:</b> mây thấp dọc hướng mặt trời lặn (phương vị NOAA) tại 60 / 150 / 250 km; lấy max(60, 150), thêm ½ mẫu 250 km khi mây cao trội hơn mây giữa (tia sáng cuối đi xa hơn để chiếu mây cao). 0–18% → ×1.00; 32% → ×0.87; 52% → ×0.68; 75% → ×0.46; 95% → ×0.26.</li>
+      <li><b>Mưa:</b> xác suất 0–30% → ×1.00; 60% → ×0.75; 90% → ×0.42; mưa &gt; 0.3 mm → ×0.6. <b>Thưởng +0.08:</b> mưa ≥ 0.5 mm trong 2–9 giờ trước, giờ khô (&lt; 0.1 mm), chân trời &lt; 35%.</li>
+      <li><b>Độ ẩm:</b> ≤ 65% → ×1.00; 85% → ×0.90; 100% → ×0.74. <b>Tầm nhìn:</b> ≥ 20 km → ×1.00; 10 km → ×0.85; ≤ 0.8 km → ×0.35.</li>
+      <li><b>Aerosol (AOD 550nm):</b> 0.06–0.30 → ×1.00–1.06 (đỉnh ~0.2); 0.50 → ×0.76; 0.90 → ×0.56; thiếu dữ liệu → ×1.00.</li>
+      <li>Thang điểm: ≥ 85 rực lửa · 70–84 rất đẹp · 48–69 khá đẹp · 35–47 tạm được · &lt; 35 thấp. Trời quang thường 30–40; 85+ chỉ vài lần mỗi tháng. Dữ liệu: Open-Meteo + CAMS.</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary>Cách nhận thông báo</summary>
+    <ul>
+      <li>Cài app ra màn hình chính và mở từ biểu tượng: lần đầu app hỏi quyền <b>vị trí</b>, rồi tự bật thông báo cho vị trí đó. Đổi chỗ ở thì bấm “Dùng vị trí hiện tại”.</li>
+      <li>Thông báo hiện <b>30 phút trước hoàng hôn</b> khi điểm dự báo <b>≥ 85</b>. Tìm thành phố khác chỉ để xem, không đổi vị trí nhận thông báo.</li>
+      <li><b>iPhone:</b> Safari → Chia sẻ → Thêm vào MH chính → mở app từ biểu tượng → Cho phép vị trí &amp; thông báo (iOS 16.4+).</li>
+      <li><b>Android:</b> Chrome → Cài đặt ứng dụng → mở app từ biểu tượng → Cho phép vị trí &amp; thông báo.</li>
+      <li>Low Power Mode / Focus Mode có thể chặn hoặc làm trễ thông báo.</li>
+    </ul>
+  </details>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const GEO = "https://geocoding-api.open-meteo.com/v1/search";
+  const FORECAST = "https://api.open-meteo.com/v1/forecast";
+  const AIR = "https://air-quality-api.open-meteo.com/v1/air-quality";
+  const REV = "https://api.bigdatacloud.net/data/reverse-geocode-client";
+  const VAPID = "BAGcpx10c6wWaDfKSWzo6kzXlBfBAx2hFxSGMUpdqoPITv2ulRVE7D6qIIyX-E0wWeopz8FwOj5fTgWGsPn5x1Y";
+  const API = document.querySelector('meta[name="api-base"]').content.replace(/\/$/, "");
+  const HOURLY = "cloud_cover_low,cloud_cover_mid,cloud_cover_high,relative_humidity_2m,visibility,precipitation,precipitation_probability";
+  const RAY = 6371, HOUR = 36e5, SEC = 1e3;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const round2 = (v) => Math.round(v * 100) / 100;
+  const b64 = (s) => Uint8Array.from(
+    atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)),
+    (c) => c.charCodeAt(0));
+
+  // --- NOAA solar position: sunset instant and azimuth ---
+  function solar(lat, date) {
+    const r = Math.PI / 180;
+    const t = (date.getTime() / 864e5 + 2440587.5 - 2451545) / 36525;
+    const L0 = (((280.46646 + t * (36000.76983 + t * 0.0003032)) % 360) + 360) % 360;
+    const M = 357.52911 + t * (35999.05029 - 0.0001537 * t);
+    const e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
+    const C = Math.sin(r * M) * (1.914602 - t * (0.004817 + 0.000014 * t))
+      + Math.sin(2 * r * M) * (0.019993 - 0.000101 * t)
+      + Math.sin(3 * r * M) * 0.000289;
+    const om = 125.04 - 1934.136 * t;
+    const lam = L0 + C - 0.00569 - 0.00478 * Math.sin(r * om);
+    const obl = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60 + 0.00256 * Math.cos(r * om);
+    const dec = Math.asin(Math.sin(r * obl) * Math.sin(r * lam)) / r;
+    const y = Math.tan((r * obl) / 2) ** 2;
+    const eq = (4 / r) * (
+      y * Math.sin(2 * r * L0) - 2 * e * Math.sin(r * M)
+      + 4 * e * y * Math.sin(r * M) * Math.cos(2 * r * L0)
+      - 0.5 * y * y * Math.sin(4 * r * L0) - 1.25 * e * e * Math.sin(2 * r * M)
+    );
+    // zenith 90.833° = refraction + solar disc radius
+    const cosH = (Math.cos(r * 90.833) - Math.sin(r * lat) * Math.sin(r * dec)) / (Math.cos(r * lat) * Math.cos(r * dec));
+    const H = Math.acos(clamp(cosH, -1, 1)) / r;
+    const az = (180 + Math.atan2(
+      Math.sin(r * H),
+      Math.cos(r * H) * Math.sin(r * lat) - Math.tan(r * dec) * Math.cos(r * lat)
+    ) / r + 360) % 360;
+    return { eq, H, az, polar: Math.abs(cosH) > 1 };
+  }
+
+  function sunsetOn(lat, lon, y, m, d) {
+    let ms = Date.UTC(y, m - 1, d, 12) - (lon / 15) * HOUR;
+    for (let i = 0; i < 2; i++) {
+      const s = solar(lat, new Date(ms));
+      if (s.polar) return null;
+      ms = Date.UTC(y, m - 1, d) + (720 - 4 * lon + 4 * s.H - s.eq) * 60000;
+    }
+    return { ms, az: solar(lat, new Date(ms)).az };
+  }
+
+  function nextSunset(lat, lon, now) {
+    const local = new Date(now.getTime() + (lon / 15) * HOUR);
+    for (let i = 0; i < 2; i++) {
+      const day = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + i));
+      const s = sunsetOn(lat, lon, day.getUTCFullYear(), day.getUTCMonth() + 1, day.getUTCDate());
+      if (s && s.ms > now.getTime()) return s;
+    }
+    return null;
+  }
+
+  // --- point `km` away along compass bearing ---
+  function project(lat, lon, bearing, km) {
+    const r = Math.PI / 180, d = km / RAY, b = bearing * r, a = lat * r, o = lon * r;
+    const la = Math.asin(Math.sin(a) * Math.cos(d) + Math.cos(a) * Math.sin(d) * Math.cos(b));
+    const lo = o + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(a), Math.cos(d) - Math.sin(a) * Math.sin(la));
+    return [la / r, ((lo / r + 540) % 360) - 180];
+  }
+
+  // --- Open-Meteo ---
+  async function getJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Lỗi máy chủ: ${res.status}`);
+    return res.json();
+  }
+
+  const TZ = "timezone=auto&past_days=1&forecast_days=2&timeformat=unixtime";
+
+  async function fetchForecast(pts) {
+    const lat = pts.map((p) => p[0].toFixed(4)).join(",");
+    const lon = pts.map((p) => p[1].toFixed(4)).join(",");
+    const data = await getJSON(`${FORECAST}?latitude=${lat}&longitude=${lon}&daily=sunset,daylight_duration&hourly=${HOURLY}&${TZ}`);
+    return Array.isArray(data) ? data : [data];
+  }
+
+  async function fetchAod(lat, lon) {
+    const data = await getJSON(`${AIR}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&hourly=aerosol_optical_depth&${TZ}`);
+    return (Array.isArray(data) ? data[0] : data).hourly;
+  }
+
+  async function reverse(lat, lon) {
+    try {
+      const d = await getJSON(`${REV}?latitude=${lat}&longitude=${lon}&localityLanguage=vi`);
+      return { name: d.city || d.locality || d.principalSubdivision || "Vị trí hiện tại", country: d.countryName || "" };
+    } catch {
+      return { name: "Vị trí hiện tại", country: "" };
+    }
+  }
+
+  // --- value of `key` at the hour nearest sunset (unix seconds) ---
+  function at(loc, key, sec, fallback) {
+    const h = loc.hourly, a = h[key];
+    if (!a) return fallback;
+    let i = 0;
+    for (let j = 1; j < h.time.length; j++) {
+      if (Math.abs(h.time[j] - sec) < Math.abs(h.time[i] - sec)) i = j;
+    }
+    return a[i] ?? fallback;
+  }
+
+  function recentRain(h, sec) {
+    return h.time.reduce((sum, t, i) =>
+      sum + (t >= sec - 9 * 3600 && t <= sec - 2 * 3600 ? h.precipitation[i] || 0 : 0), 0);
+  }
+
+  // --- piecewise linear curve through [x, y] points ---
+  function lerp(v, p) {
+    const n = p.length;
+    if (v <= p[0][0]) return p[0][1];
+    if (v >= p[n - 1][0]) return p[n - 1][1];
+    let i = 1;
+    while (v > p[i][0]) i++;
+    const [x0, y0] = p[i - 1], [x1, y1] = p[i];
+    return y0 + ((v - x0) / (x1 - x0)) * (y1 - y0);
+  }
+
+  // --- multiplicative physics: every factor is ~0..1.06, then + bonus ---
+  function score(m) {
+    const canvasCover = Math.max(m.mid, m.high) + 0.35 * Math.min(m.mid, m.high);
+    const canvas = round2(lerp(canvasCover, [[0, 0.34], [42, 1], [68, 1], [100, 0.34]]));
+    const low = round2(lerp(m.low, [[0, 1], [20, 1], [50, 0.72], [75, 0.42], [100, 0.15]]));
+    const horizonLow = Math.max(m.low60, m.low150, m.high > m.mid ? 0.5 * m.low250 : 0);
+    const horizon = round2(lerp(horizonLow, [[0, 1], [18, 1], [32, 0.87], [52, 0.68], [75, 0.46], [95, 0.26]]));
+    const rain = round2(lerp(m.rainProb, [[0, 1], [30, 1], [60, 0.75], [90, 0.42]]) * (m.rain > 0.3 ? 0.6 : 1));
+    const hum = round2(lerp(m.humidity, [[0, 1], [65, 1], [85, 0.9], [100, 0.74]]));
+    const vis = round2(lerp(m.vis, [[0.8, 0.35], [10, 0.85], [20, 1]]));
+    const aod = m.aod == null ? 1 : round2(lerp(m.aod, [[0, 0.94], [0.06, 1.02], [0.2, 1.06], [0.3, 1], [0.5, 0.76], [0.9, 0.56]]));
+    const bonus = m.recentRain >= 0.5 && m.rain < 0.1 && horizonLow < 35 ? 0.08 : 0;
+    const product = canvas * low * horizon * rain * hum * vis * aod;
+    const raw = product + bonus;
+    return {
+      canvas, canvasCover, low, horizon, horizonLow, rain, hum, vis, aod, bonus, product, raw,
+      value: Math.round(100 * clamp(raw, 0.03, 0.99)),
+    };
+  }
+
+  // --- rendering ---
+  const LEVELS = [
+    [85, "Tuyệt đỉnh! Hoàng hôn rực lửa — hiếm khi gặp, đừng bỏ lỡ."],
+    [70, "Rất đẹp! Bầu trời có khả năng bùng sáng màu cam đỏ."],
+    [48, "Khá đẹp. Có thể có vài dải màu ấm quanh chân trời."],
+    [35, "Tạm được. Hoàng hôn vàng nhạt, không quá nổi bật."],
+    [-1, "Thấp. Khả năng có hoàng hôn đẹp rất thấp."],
+  ];
+  const tone = (v) => v >= 0.95 ? 1 : v >= 0.75 ? 2 : v >= 0.5 ? 3 : 4;
+
+  function card(label, value, mult, note, wide) {
+    return `<div class="card${wide ? " wide" : ""}">
+      <p class="lbl"><span>${label}</span><b class="t${tone(mult)}">×${mult.toFixed(2)}</b></p>
+      <p class="val">${value}</p>${note ? `<p class="note">${note}</p>` : ""}
+    </div>`;
+  }
+
+  function render(m, az) {
+    const s = score(m);
+    const lvl = LEVELS.findIndex(([min]) => s.value >= min);
+    const deg = Math.round(az) % 360;
+    $("score").innerHTML = `<span class="t${lvl + 1}">${s.value}</span><small>/100</small>`;
+    $("desc").textContent = LEVELS[lvl][1];
+
+    const parts = [s.canvas, s.low, s.horizon, s.rain, s.hum, s.vis, s.aod];
+    const sum = s.bonus
+      ? `${s.product.toFixed(3)} + ${s.bonus.toFixed(2)} = ${s.raw.toFixed(3)}`
+      : s.product.toFixed(3);
+    const clamped = s.raw !== clamp(s.raw, 0.03, 0.99) ? ` → chặn ${clamp(s.raw, 0.03, 0.99).toFixed(2)}` : "";
+    $("formula").innerHTML = `
+      <p class="mono">${parts.map((f) => f.toFixed(2)).join(" × ")}<br>= ${sum}${clamped} → <b>${s.value}/100</b></p>
+      <p class="note">Hướng mặt trời lặn ${deg}°${
+        s.bonus ? ` · thưởng +0.08: mưa ${m.recentRain.toFixed(1)} mm trong 2–9 giờ trước, giờ khô, chân trời thoáng` : ""
+      }</p>`;
+
+    $("cards").innerHTML = [
+      card("Màn chiếu (mây giữa + cao)", `${Math.round(s.canvasCover)}%`, s.canvas),
+      card("Mây thấp trên đầu", `${m.low}%`, s.low),
+      card(`Cửa ngõ chân trời (${deg}°)`, `${m.low60}% · ${m.low150}% · ${m.low250}%`, s.horizon,
+        "60 / 150 / 250 km · 250 km ×½ khi mây cao trội", true),
+      card("Mưa", `${m.rainProb}% · ${m.rain.toFixed(1)} mm`, s.rain),
+      card("Độ ẩm", `${m.humidity}%`, s.hum),
+      card("Tầm nhìn", `${m.vis.toFixed(1)} km`, s.vis),
+      card("Aerosol AOD 550nm", m.aod == null ? "N/A" : m.aod.toFixed(2), s.aod,
+        m.aod == null ? "thiếu dữ liệu · giữ ×1.00" : ""),
+    ].join("");
+  }
+
+  let timer, seq = 0, currentLoc = null;
+
+  function startCountdown(target) {
+    const el = $("countdown");
+    const tick = () => {
+      const d = target - Date.now();
+      if (d <= 0) { clearInterval(timer); el.textContent = "Hoàng hôn đã qua rồi nha."; return; }
+      const h = Math.floor(d / HOUR), m = Math.floor((d % HOUR) / 6e4), sec = Math.floor((d % 6e4) / SEC);
+      el.textContent = `${h}h ${m}m ${sec}s nữa là hoàng hôn`;
+    };
+    tick();
+    clearInterval(timer);
+    timer = setInterval(tick, SEC);
+  }
+
+  // --- forecast for one place ---
+  async function load(name, country, lat, lon, id) {
+    const err = $("error");
+    clearInterval(timer);
+    err.textContent = "";
+    $("result").hidden = true;
+    $("breakdown").hidden = true;
+    $("location").textContent = "Đang lấy dữ liệu thời tiết...";
+
+    try {
+      const now = new Date();
+      const sun = nextSunset(lat, lon, now);
+      const az = sun ? sun.az : 270;
+      const pts = [[lat, lon], ...[60, 150, 250].map((km) => project(lat, lon, az, km))];
+      const [wx, aq] = await Promise.all([fetchForecast(pts), fetchAod(lat, lon)]);
+      if (id !== seq) return false;
+      const base = wx[0];
+
+      // Open-Meteo reports sunset = local midnight with daylight 0 or 86400
+      // on polar night / midnight-sun days, so those entries are skipped.
+      const i = base.daily.sunset.findIndex((t, j) =>
+        t && t * SEC > now && base.daily.daylight_duration[j] > 0 && base.daily.daylight_duration[j] < 86400);
+      if (i < 0) throw new Error("Không có hoàng hôn tại vị trí này trong những ngày tới (cực đêm hoặc ngày trắng).");
+      const ss = base.daily.sunset[i];
+
+      const local = new Date((ss + base.utc_offset_seconds) * SEC).toISOString();
+      const today = new Date(now.getTime() + base.utc_offset_seconds * SEC).toISOString().slice(0, 10);
+      $("location").textContent = `Hoàng hôn tại ${name}${country ? `, ${country}` : ""} · ${local.slice(0, 10) === today ? "hôm nay" : "ngày mai"} lúc ${local.slice(11, 16)}`;
+
+      const m = {
+        low: at(base, "cloud_cover_low", ss, 0),
+        mid: at(base, "cloud_cover_mid", ss, 0),
+        high: at(base, "cloud_cover_high", ss, 0),
+        humidity: at(base, "relative_humidity_2m", ss, 0),
+        vis: at(base, "visibility", ss, 20000) / 1000,
+        rainProb: at(base, "precipitation_probability", ss, 0),
+        rain: at(base, "precipitation", ss, 0),
+        aod: at({ hourly: aq }, "aerosol_optical_depth", ss, null),
+        low60: at(wx[1], "cloud_cover_low", ss, 0),
+        low150: at(wx[2], "cloud_cover_low", ss, 0),
+        low250: at(wx[3], "cloud_cover_low", ss, 0),
+        recentRain: recentRain(base.hourly, ss),
+      };
+
+      render(m, az);
+      $("result").hidden = false;
+      $("breakdown").hidden = false;
+      startCountdown(ss * SEC);
+      return true;
+    } catch (e) {
+      if (id !== seq) return false;
+      console.error(e);
+      err.textContent = e.message;
+      $("location").textContent = "";
+      return false;
+    }
+  }
+
+  // --- search any city (view only; notifications stay on user location) ---
+  async function run() {
+    const city = $("city").value.trim();
+    if (!city) { $("error").textContent = "Vui lòng nhập tên thành phố."; return; }
+    $("city").blur();
+    $("go").disabled = true;
+    const id = ++seq;
+    clearInterval(timer);
+    $("error").textContent = "";
+    $("result").hidden = true;
+    $("breakdown").hidden = true;
+    $("location").textContent = "Đang tìm thành phố...";
+    try {
+      const geo = (await getJSON(`${GEO}?name=${encodeURIComponent(city)}&count=1`)).results?.[0];
+      if (id !== seq) return;
+      if (!geo) throw new Error(`Không tìm thấy "${city}". Vui lòng kiểm tra lại.`);
+      await load(geo.name, geo.country, geo.latitude, geo.longitude, id);
+    } catch (e) {
+      if (id !== seq) return;
+      console.error(e);
+      $("error").textContent = e.message;
+      $("location").textContent = "";
+    } finally {
+      $("go").disabled = false;
+    }
+  }
+
+  // --- GPS location + auto subscribe ---
+  async function useLocation(auto) {
+    if (!navigator.geolocation) {
+      if (!auto) $("error").textContent = "Trình duyệt không hỗ trợ định vị.";
+      return;
+    }
+    const id = ++seq;
+    $("submsg").textContent = "";
+    $("notify").hidden = true;
+    if (!auto) {
+      clearInterval(timer);
+      $("error").textContent = "";
+      $("result").hidden = true;
+      $("breakdown").hidden = true;
+      $("locbtn").disabled = true;
+    }
+    $("location").textContent = "Đang xác định vị trí...";
+    try {
+      const pos = await new Promise((res, rej) =>
+        navigator.geolocation.getCurrentPosition(res, rej, { timeout: 15000, maximumAge: 300000 }));
+      if (id !== seq) return;
+      const { latitude: lat, longitude: lon } = pos.coords;
+      const place = await reverse(lat, lon);
+      if (id !== seq) return;
+      currentLoc = { lat, lon, name: place.name, country: place.country };
+      await load(place.name, place.country, lat, lon, id);
+      await subscribe(currentLoc, auto);
+    } catch (e) {
+      if (id !== seq) return;
+      if (!auto) {
+        console.error(e);
+        $("error").textContent = e && e.code === 1 ? "Bạn chưa cho phép truy cập vị trí." : "Không xác định được vị trí.";
+        $("location").textContent = "";
+      } else if ($("location").textContent === "Đang xác định vị trí...") {
+        $("location").textContent = "";
+      }
+    } finally {
+      $("locbtn").disabled = false;
+    }
+  }
+
+  async function subscribe(loc, quiet) {
+    const msg = $("submsg");
+    const notify = $("notify");
+    const say = (t) => { msg.textContent = t || ""; };
+    notify.hidden = true;
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+      if (!quiet) say("Trình duyệt không hỗ trợ thông báo.");
+      return;
+    }
+    if (Notification.permission === "denied") {
+      say("Thông báo đang bị tắt trong cài đặt.");
+      return;
+    }
+    try {
+      if (Notification.permission === "default") {
+        say("Đang xin quyền thông báo...");
+        const p = await Notification.requestPermission();
+        if (p !== "granted") {
+          say(p === "denied" ? "Thông báo đang bị tắt trong cài đặt." : "Bạn chưa cho phép thông báo.");
+          notify.hidden = p === "denied";
+          return;
+        }
+      }
+      if (!quiet) say("Đang bật thông báo...");
+      const reg = await navigator.serviceWorker.ready;
+      const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: b64(VAPID),
+      }));
+      const res = await fetch(`${API}/api/save-subscription`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, city: loc.name, lat: loc.lat, lon: loc.lon }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.message || `Lỗi ${res.status}`);
+      say(quiet ? "" : "Đã bật thông báo cho vị trí này.");
+    } catch (e) {
+      console.error(e);
+      say("Không bật được thông báo.");
+      if (Notification.permission === "default") notify.hidden = false;
+    }
+  }
+
+  $("search").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+  $("locbtn").addEventListener("click", () => useLocation(false));
+  $("notify").addEventListener("click", () => { if (currentLoc) subscribe(currentLoc, false); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/service-worker.js").catch(console.error);
+
+  // Installed PWA opened from home screen: ask for location and auto-subscribe.
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone) useLocation(true);
+})();
+</script>
+</body>
+</html>
