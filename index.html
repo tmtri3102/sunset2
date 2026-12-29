@@ -962,8 +962,9 @@
                 </li>
                 <li>
                   <b>Ví dụ tổng hợp:</b> TP.HCM có mây giữa 9%, mây cao 51% (mây
-                  làm nền ×1.00), mây thấp trên đầu 13% (×1.00), chân trời 28% /
-                  1% / 0% với trọng số tia 0 / 1 / 0 nên mức chặn 1% (×1.00), mưa
+                  làm nền ×1.00), mây thấp trên đầu 13% (×1.00), chân trời mây
+                  thô 28% / 1% / 0%, trọng số tia 0 / 1 / 0 nên sau trọng số còn
+                  0% / 1% / 0%, mức chặn 1% (×1.00), mưa
                   0% (×1.00), độ ẩm 64% (×0.98), tầm nhìn 25.2 km (×1.00), chỉ số
                   AOD 0.41 (×0.86). Điểm ≈ 1 × 1 × 1 × 1 × 0.98 × 1 × 0.86 = 0.85
                   → 85/100.
@@ -1755,7 +1756,7 @@
           let aNote, aGood, aBad, aSoft, aValue;
           if (missing) {
             aNote =
-              "Chưa có dữ liệu AOD tối nay, điểm được kéo nhẹ về mức trung bình.";
+              "Chưa có dữ liệu AOD tối nay, điểm kéo nhẹ về mức trung bình 50 (tăng nếu thấp, giảm nếu cao).";
             aValue = "Chưa có dữ liệu";
           } else {
             aValue = num(m.aod, 2);
