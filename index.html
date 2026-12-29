@@ -885,95 +885,84 @@
             <div class="details-body">
               <ul>
                 <li>
-                  <b>Điểm số là gì?</b> Điểm từ 0 đến 100 cho biết hôm nay hoàng
-                  hôn có đẹp không. Bảy yếu tố mỗi yếu tố cho một hệ số từ 0 đến
-                  1 (phần cơ hội giữ được), nhân tất cả với nhau rồi nhân 100,
-                  làm tròn và giữ trong khoảng 3–99. Không cộng thưởng và không
-                  có hệ số nào lớn hơn 1; chỉ cần một yếu tố rất nhỏ là kéo cả
-                  điểm xuống. Các mốc nội suy tuyến tính và không làm tròn hệ số
-                  trước khi nhân — chỉ làm tròn để hiển thị nên phương trình dùng
-                  dấu ≈.
+                  <b>Điểm số:</b> Bảy yếu tố, mỗi yếu tố là một hệ số từ 0 đến
+                  1. Nhân tất cả với nhau rồi nhân 100, làm tròn và giữ trong
+                  khoảng 3–99. Không cộng thưởng, không có hệ số nào lớn hơn 1:
+                  chỉ một yếu tố rất nhỏ là kéo cả điểm xuống. Không làm tròn
+                  trước khi nhân; phương trình chỉ làm tròn để hiển thị nên dùng
+                  dấu ≈. Ví dụ: 0,9 × 0,8 × 0,7 ≈ 0,50 → 50/100.
                 </li>
                 <li>
-                  <b>Mây làm nền (mây giữa + mây cao):</b> Sau khi mặt trời lặn,
-                  ánh sáng còn lại chiếu vào mây giữa và mây cao tạo màu cam, đỏ,
-                  hồng. Trời quang thì không có mây để chiếu; kín trời thì ánh
-                  sáng không xuyên qua. Độ phủ = mức lớn hơn trong hai mức mây
-                  giữa và mây cao + 0.35 × mức nhỏ hơn. Mốc: 0% → ×0.34; 20% →
-                  ×0.62; 40–68% → ×1.00; 85% → ×0.62; 100% → ×0.28. Ví dụ: giữa
-                  9%, cao 51% → 54% → ×1.00; quang 0% → ×0.34.
+                  <b>Mây làm nền (mây giữa + mây cao):</b> Mây giữa và cao bắt
+                  ánh sáng cuối tạo màu cam, đỏ, hồng. Trời quang thì không có
+                  mây để bắt màu; kín trời thì ánh sáng không xuyên qua. Độ phủ
+                  = mức lớn hơn + 0,35 × mức nhỏ hơn. Mốc: 0% → ×0,34; 20% →
+                  ×0,62; 40–68% → ×1; 85% → ×0,62; 100% → ×0,28. Ví dụ: giữa
+                  9%, cao 51% → phủ 54% → ×1; trời quang 0% → ×0,34.
                 </li>
                 <li>
-                  <b>Mây thấp trên đầu:</b> Mây thấp (dưới khoảng 2 km) ngay trên
-                  đầu thường xám tối và che bầu trời. Mốc: 0–15% → ×1.00; 40% →
-                  ×0.74; 65% → ×0.45; 85% → ×0.25; 100% → ×0.12. Ví dụ: 13% →
-                  ×1.00; 50% → ×0.62; 100% → ×0.12.
+                  <b>Mây thấp trên đầu:</b> Mây thấp ngay trên đầu thường xám và
+                  che bầu trời. Mốc: 0–15% → ×1; 40% → ×0,74; 65% → ×0,45; 85%
+                  → ×0,25; 100% → ×0,12. Ví dụ: 13% → ×1; 50% → ×0,62; 100% →
+                  ×0,12.
                 </li>
                 <li>
-                  <b>Đường chân trời:</b> Yếu tố quan trọng nhất. Hướng lặn được
-                  tính lại theo đúng giờ hoàng hôn của Open-Meteo (phương vị NOAA
-                  tại thời điểm đó), rồi lấy mây thấp ở ba điểm cách 60, 150 và
-                  250 km dọc hướng lặn. Tia sáng cuối đi gần chân trời nên cong
-                  theo Trái Đất (bán kính hiệu dụng 7/6 R): độ cao tia ở khoảng
-                  cách d là d² / (2 × 7433 km) ≈ 0.24 / 1.51 / 4.20 km. Lớp mây
-                  thấp được ước từ đáy mây (LCL = 125 × (nhiệt độ − điểm sương))
-                  lên thêm 1.4 km, cộng chênh lệch địa hình. Mỗi điểm có trọng số
-                  0–1 tùy tia cắt lớp mây đó; mức chặn = max(low60 × w60, low150
-                  × w150, low250 × w250). Vì vậy mây thấp ở 250 km thường không
-                  cản (tia đã cao hơn 4 km), còn mây ở 60 km chỉ cản nếu đáy mây
-                  thấp hơn tia; không còn điều kiện phụ thuộc mây cao hay mây
-                  giữa. Mốc: 0–15% → ×1.00; 30% → ×0.86; 50% → ×0.68; 70% →
-                  ×0.46; 90% → ×0.26; 100% → ×0.20.
+                  <b>Đường chân trời:</b> Hướng lặn lấy theo đúng giờ hoàng hôn
+                  của Open-Meteo (phương vị NOAA tại lúc đó), rồi xem mây thấp ở
+                  ba điểm cách 60, 150 và 250 km theo hướng lặn. Tia sáng cuối
+                  đi gần mặt đất nên cong theo Trái Đất: bán kính hiệu dụng 7/6
+                  R ≈ 7433 km, tia ở độ cao khoảng 0,24 / 1,51 / 4,20 km. Lớp
+                  mây thấp được tính từ đáy LCL = 125 × (nhiệt độ − điểm sương)
+                  lên thêm 1,4 km, cộng chênh lệch địa hình. Mỗi điểm có trọng
+                  số 0–1 (phần tia thực sự cắt mây); mức chặn = max(low60 × w60,
+                  low150 × w150, low250 × w250). Mốc: 0–15% → ×1; 30% → ×0,86;
+                  50% → ×0,68; 70% → ×0,46; 90% → ×0,26; 100% → ×0,20. Ví dụ:
+                  TP.HCM mây thô 28% / 1% / 0%, trọng số 0 / 1 / 0 → mức chặn 1%
+                  → ×1; mây thấp ở 250 km thường không cản vì tia đã cao hơn 4
+                  km.
                 </li>
                 <li>
-                  <b>Mưa:</b> Mưa làm trời xám và tán xạ mất màu. Hệ số là tích
-                  của hai đường cong liên tục: theo xác suất mưa và theo cường độ
-                  mưa (mm/giờ), không còn ngưỡng nhảy bậc ở 0.3 mm. Xác suất: 0–
-                  20% → ×1.00; 50% → ×0.78; 75% → ×0.52; 95% → ×0.30; 100% →
-                  ×0.25. Cường độ: 0 → ×1.00; 0.2 → ×0.94; 0.5 → ×0.82; 1 →
-                  ×0.68; 2 → ×0.52; 5 → ×0.30; 15 → ×0.15; 50 → ×0.08. Ví dụ:
-                  xác suất 20%, mưa 2 mm → 1.00 × 0.52 = ×0.52; xác suất 80%,
-                  mưa 0.5 mm → 0.47 × 0.82 = ×0.39. Không còn cộng thưởng theo
-                  mưa vài giờ trước vì dữ liệu giờ thô và không tính hướng gió.
+                  <b>Mưa:</b> Mưa làm trời xám và mất màu. Hệ số = đường cong
+                  xác suất mưa × đường cong cường độ mưa (mm/giờ), thay đổi liên
+                  tục. Xác suất: 0–20% → ×1; 50% → ×0,78; 75% → ×0,52; 95% →
+                  ×0,30; 100% → ×0,25. Cường độ: 0 → ×1; 0,5 → ×0,82; 2 → ×0,52;
+                  5 → ×0,30; 50 → ×0,08. Ví dụ: 20% và 2 mm → 1 × 0,52 = ×0,52;
+                  80% và 0,5 mm → 0,47 × 0,82 = ×0,39. Không cộng thưởng cho
+                  mưa vài giờ trước.
                 </li>
                 <li>
-                  <b>Độ ẩm:</b> Không khí càng ẩm càng nhiều hơi nước che mờ màu.
-                  Mốc: 0–60% → ×1.00; 75% → ×0.93; 90% → ×0.78; 100% → ×0.60.
-                  Ví dụ: 64% → ×0.98; 80% → ×0.88; 100% → ×0.60.
+                  <b>Độ ẩm:</b> Hơi nước nhiều làm màu bị mờ. Mốc: 0–60% → ×1;
+                  75% → ×0,93; 90% → ×0,78; 100% → ×0,60. Ví dụ: 64% → ×0,98;
+                  80% → ×0,88; 100% → ×0,60.
                 </li>
                 <li>
-                  <b>Tầm nhìn xa:</b> Tầm nhìn quan sát được ở mặt đất; càng xa thì
-                  màu sắc càng rõ. Mốc: 0 → ×0.20; 2 km → ×0.35; 6 km → ×0.58;
-                  12 km → ×0.83; 20–30 km → ×1.00. Ví dụ: 25 km → ×1.00; 6.8 km
-                  → ×0.61; 2.5 km → ×0.38. Tầm nhìn xa và AOD cùng nói về độ
-                  trong của không khí nhưng là hai phép đo khác nhau (mặt đất và
-                  cột khí quyển), nên vẫn tách thành hai yếu tố với cùng thang
-                  0–1.
+                  <b>Tầm nhìn xa:</b> Tầm nhìn đo ở mặt đất; càng xa màu càng
+                  rõ. Mốc: 0 → ×0,20; 2 km → ×0,35; 6 km → ×0,58; 12 km → ×0,83;
+                  20 km trở lên → ×1. Ví dụ: 25 km → ×1; 6,8 km → ×0,61; 2,5 km
+                  → ×0,38. Tầm nhìn xa và AOD cùng nói về độ trong của không
+                  khí nhưng đo hai tầng khác nhau (mặt đất và cột khí quyển).
                 </li>
                 <li>
-                  <b>Chỉ số AOD (550nm):</b> Mức hạt bụi mịn và khói trong cột
-                  không khí. Một lượng nhỏ giúp tán xạ thành màu đỏ ấm, quá nhiều
-                  làm bầu trời đục và xám. Mốc: 0 → ×0.90; 0.06 → ×0.97; 0.15–
-                  0.28 → ×1.00; 0.4 → ×0.88; 0.55 → ×0.65; 0.8 → ×0.35; 1.2 →
-                  ×0.12. Ví dụ: 0.15 → ×1.00; 0.41 → ×0.86; 0.8 → ×0.35. Nếu
-                  thiếu AOD, yếu tố này bị bỏ khỏi phép nhân và điểm được kéo 12%
-                  về phía mức trung bình 50 để phản ánh độ chắc chắn thấp, thay
-                  vì mặc định là không phạt.
+                  <b>Chỉ số AOD (550nm):</b> Lượng hạt bụi mịn và khói trong cột
+                  không khí. Ít hạt giúp tán xạ màu đỏ ấm; quá nhiều làm trời đục
+                  và xám. Mốc: 0 → ×0,90; 0,06 → ×0,97; 0,15–0,28 → ×1; 0,4 →
+                  ×0,88; 0,55 → ×0,65; 0,8 → ×0,35; từ 1,2 → ×0,12. Ví dụ: 0,15
+                  → ×1; 0,41 → ×0,86; 0,8 → ×0,35. Thiếu AOD: bỏ khỏi phép
+                  nhân và kéo điểm 12% về mức trung bình 50 (điểm thấp được nâng
+                  nhẹ, điểm cao bị hạ nhẹ).
                 </li>
                 <li>
-                  <b>Ví dụ tổng hợp:</b> TP.HCM có mây giữa 9%, mây cao 51% (mây
-                  làm nền ×1.00), mây thấp trên đầu 13% (×1.00), chân trời mây
-                  thô 28% / 1% / 0%, trọng số tia 0 / 1 / 0 nên sau trọng số còn
-                  0% / 1% / 0%, mức chặn 1% (×1.00), mưa
-                  0% (×1.00), độ ẩm 64% (×0.98), tầm nhìn 25.2 km (×1.00), chỉ số
-                  AOD 0.41 (×0.86). Điểm ≈ 1 × 1 × 1 × 1 × 0.98 × 1 × 0.86 = 0.85
-                  → 85/100.
+                  <b>Ví dụ tổng hợp:</b> TP.HCM: mây làm nền ×1 (phủ 54%), mây
+                  thấp trên đầu ×1 (13%), chân trời ×1 (mây thô 28% / 1% / 0%,
+                  trọng số 0 / 1 / 0 → chặn 1%), mưa ×1, độ ẩm ×0,98 (64%), tầm
+                  nhìn ×1 (25,2 km), AOD ×0,86 (0,41). Điểm ≈ 1 × 1 × 1 × 1 ×
+                  0,98 × 1 × 0,86 ≈ 0,85 → 85/100.
                 </li>
                 <li>
                   <b>Thang điểm và dữ liệu:</b> ≥ 85 rực lửa (vài lần mỗi tháng);
                   70–84 rất đẹp; 48–69 khá đẹp; 35–47 tạm được; dưới 35 khá nhạt.
                   Trời quang thường 25–35. Dữ liệu: Open-Meteo (mây, mưa, độ ẩm,
-                  tầm nhìn, địa hình, nhiệt độ và điểm sương) và CAMS (AOD).
+                  tầm nhìn, địa hình, nhiệt độ, điểm sương) và CAMS (AOD).
                 </li>
               </ul>
               <p id="detail-note" class="note"></p>
