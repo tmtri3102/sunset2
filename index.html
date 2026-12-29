@@ -562,14 +562,6 @@
         stroke-dasharray: 2 5;
         stroke-linecap: round;
       }
-      .fc-lane {
-        fill: none;
-        stroke: var(--fc);
-        stroke-width: 18;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-        opacity: 0.36;
-      }
       .fc-line {
         fill: none;
         stroke: var(--ink-3);
@@ -620,13 +612,6 @@
         color: var(--ink-2);
         font-size: var(--fs-md);
         line-height: 1.5;
-      }
-      .ok-divider {
-        margin: 0.35rem 0 -0.1rem;
-        padding: 0 0.25rem;
-        color: var(--ink-2);
-        font-size: var(--fs-sm);
-        font-weight: 600;
       }
 
       /* collapsed sections */
@@ -746,9 +731,6 @@
         .fc-sep,
         .fc-dash {
           stroke-width: 0.8;
-        }
-        .fc-lane {
-          stroke-width: 14;
         }
         .fc-line {
           stroke-width: 2;
@@ -1864,19 +1846,6 @@
           add(cfg.max);
           const line = pts.map((p, i) => `${i ? "L" : "M"}${p}`).join("");
 
-          const lanePts = [];
-          const addLane = (v) =>
-            lanePts.push(
-              `${xOf(lerp(v, cfg.curve)).toFixed(1)} ${yOf(v).toFixed(1)}`
-            );
-          addLane(cfg.best[0]);
-          for (const [v] of cfg.curve)
-            if (v > cfg.best[0] && v < cfg.best[1]) addLane(v);
-          addLane(cfg.best[1]);
-          const lane = lanePts.map((p, i) => `${i ? "L" : "M"}${p}`).join("");
-          const cid = `fc-c-${f.key}`,
-            fid = `fc-f-${f.key}`;
-
           const gridH = cfg.yTicks
             .map(
               (t) =>
@@ -1944,16 +1913,11 @@
 
           return `<div class="fchart">
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">
-        <defs>
-          <clipPath id="${cid}"><rect x="0" y="0" width="${W}" height="${H}" rx="${RX}"/></clipPath>
-          <filter id="${fid}" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="5"/></filter>
-        </defs>
         <rect class="fc-frame" x=".5" y=".5" width="${W - 1}" height="${
             H - 1
           }" rx="${RX - 0.5}"/>
         ${gridH}${sep}${gridV}
         <path class="fc-line" d="${line}"/>
-        <g clip-path="url(#${cid})"><path class="fc-lane" d="${lane}" filter="url(#${fid})"/></g>
         ${dot}
         ${ticksY}${ticksX}
       </svg>
@@ -2023,12 +1987,7 @@
 
           const cardsHTML = [
             ...harmful.map((f) => cardHTML(f, false)),
-            ...(ok.length
-              ? [
-                  `<div class="ok-divider">Đang ổn</div>`,
-                  ...ok.map((f) => cardHTML(f, true)),
-                ]
-              : []),
+            ...ok.map((f) => cardHTML(f, true)),
           ];
           const allOkHTML = harmful.length
             ? ""
