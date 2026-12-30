@@ -1349,7 +1349,7 @@
         const CHART_CFG = {
           canvas: {
             max: 100,
-            yTicks: [0, 40, 68, 100],
+            yMid: 85,
             axis: "mây giữa và cao, %",
             curve: [
               [0, 0.34],
@@ -1361,12 +1361,10 @@
             ],
             best: [40, 68],
             bestLabel: "40–68%",
-            xDomain: [0.28, 1],
-            xTicks: [0.28, 0.62, 1],
           },
           horizon: {
             max: 100,
-            yTicks: [0, 15, 50, 70, 100],
+            yMid: 55,
             axis: "mây thấp ở chân trời, %",
             curve: [
               [0, 1],
@@ -1379,12 +1377,10 @@
             ],
             best: [0, 15],
             bestLabel: "0–15%",
-            xDomain: [0.2, 1],
-            xTicks: [0.2, 0.46, 0.68, 0.86, 1],
           },
           low: {
             max: 100,
-            yTicks: [0, 15, 40, 65, 100],
+            yMid: 50,
             axis: "mây thấp trên đầu, %",
             curve: [
               [0, 1],
@@ -1396,12 +1392,10 @@
             ],
             best: [0, 15],
             bestLabel: "0–15%",
-            xDomain: [0.12, 1],
-            xTicks: [0.12, 0.45, 0.74, 1],
           },
           rain: {
             max: 100,
-            yTicks: [0, 20, 50, 75, 100],
+            yMid: 50,
             axis: "khả năng mưa, %",
             curve: [
               [0, 1],
@@ -1413,12 +1407,10 @@
             ],
             best: [0, 20],
             bestLabel: "0–20%",
-            xDomain: [0.25, 1],
-            xTicks: [0.25, 0.52, 0.78, 1],
           },
           hum: {
             max: 100,
-            yTicks: [0, 60, 75, 90, 100],
+            yMid: 80,
             axis: "độ ẩm, %",
             curve: [
               [0, 1],
@@ -1429,12 +1421,10 @@
             ],
             best: [0, 60],
             bestLabel: "0–60%",
-            xDomain: [0.6, 1],
-            xTicks: [0.6, 0.78, 0.93, 1],
           },
           vis: {
             max: 30,
-            yTicks: [0, 6, 12, 20, 30],
+            yMid: 10,
             axis: "tầm nhìn, km",
             curve: [
               [0, 0.2],
@@ -1446,14 +1436,12 @@
             ],
             best: [20, 30],
             bestLabel: "20–30 km",
-            xDomain: [0.2, 1],
-            xTicks: [0.2, 0.58, 0.83, 1],
             openTop: true,
             yFmt: (v) => (v === 0 ? "0 km" : String(v)),
           },
           aod: {
             max: 1.2,
-            yTicks: [0, 0.3, 0.6, 0.9, 1.2],
+            yMid: 0.6,
             axis: "AOD",
             curve: [
               [0, 0.9],
@@ -1467,8 +1455,6 @@
             ],
             best: [0.15, 0.28],
             bestLabel: "0,15–0,28",
-            xDomain: [0.12, 1],
-            xTicks: [0.12, 0.35, 0.65, 0.88, 1],
             openTop: true,
             yFmt: fmtScore,
           },
@@ -1826,7 +1812,9 @@
             GUTTER = R + 8;
           const pw = R - L,
             ph = B - T;
-          const [xLo, xHi] = cfg.xDomain;
+          const [xLo, xHi] = [0, 1];
+          const yTicks = [0, cfg.yMid, cfg.max];
+          const xTicks = [0, lerp(cfg.yMid, cfg.curve), 1];
           const XPAD = 22;
           const xOf = (v) =>
             L +
@@ -1845,7 +1833,7 @@
           add(cfg.max);
           const line = pts.map((p, i) => `${i ? "L" : "M"}${p}`).join("");
 
-          const gridH = cfg.yTicks
+          const gridH = yTicks
             .map(
               (t) =>
                 `<line class="fc-grid" x1="0" y1="${yOf(t).toFixed(
@@ -1854,7 +1842,7 @@
             )
             .join("");
           const sep = `<line class="fc-sep" x1="${GUTTER}" y1="0" x2="${GUTTER}" y2="${H}"/>`;
-          const gridV = cfg.xTicks
+          const gridV = xTicks
             .map(
               (t) =>
                 `<line class="fc-dash" x1="${xOf(t).toFixed(
@@ -1862,7 +1850,7 @@
                 )}" y1="0" x2="${xOf(t).toFixed(1)}" y2="${B + 8}"/>`
             )
             .join("");
-          const ticksY = cfg.yTicks
+          const ticksY = yTicks
             .map(
               (t) =>
                 `<text class="fc-axis" x="${R + 16}" y="${yOf(t).toFixed(
@@ -1872,7 +1860,7 @@
                 }</text>`
             )
             .join("");
-          const ticksX = cfg.xTicks
+          const ticksX = xTicks
             .map(
               (t) =>
                 `<text class="fc-axis" x="${xOf(t).toFixed(1)}" y="${
